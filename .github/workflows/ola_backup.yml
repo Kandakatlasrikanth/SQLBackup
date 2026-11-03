@@ -80,3 +80,33 @@ jobs:
 
           # Run Ansible
           wsl.exe -d Ubuntu -- bash -lc "cd '$repo' && ansible-playbook -i ansible/inventory.ini ansible/ola-backup.yml -e backup_type=$BackupType"
+
+  jobs: 
+    Service Test:
+       runs-on: self-hosted
+
+      steps:
+            - name: Checkout repository
+              uses: actions/checkout@v5
+
+            - name: Run terraform init
+              run: terraform init -input=false
+
+            - name: Run terraform fmt
+              run: terraform fmt -check
+            
+            - name: Run terraform validate
+              run: terraform validate
+
+            - name: Run terraform plan
+              run: terraform plan -out=tfplan
+
+            - name: Run terraform apply
+              run: terraform apply -auto-approve tfplan
+           
+            - name: upload terraform output
+              uses: actions/upload-artifact@v4
+              with:
+                  name: service-report
+                  path: service.txt
+
