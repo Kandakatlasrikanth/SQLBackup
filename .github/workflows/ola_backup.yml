@@ -51,4 +51,5 @@ jobs:
 
           Write-Host "Event       : $env:EVENT_NAME"
           Write-Host "Backup Type : $BackupType"
+          # run Powershell script
           & .\Backup.ps1 -BackupType $BackupType
