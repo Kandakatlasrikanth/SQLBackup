@@ -52,4 +52,5 @@ jobs:
           Write-Host "Event       : $env:EVENT_NAME"
           Write-Host "Backup Type : $BackupType"
           # run Powershell script
-          & .\Backup.ps1 -BackupType $BackupType
+          $scriptPath = Join-Path -Path $env:GITHUB_WORKSPACE -ChildPath "ansible\Backup.ps1"
+          & $scriptPath -BackupType LOG
