@@ -71,12 +71,5 @@ jobs:
           Write-Host "Backup Type : $BackupType"
           Write-Host "===================================="
 
-          # Convert Windows repository path to WSL path
-          $windowsRepo = $env:GITHUB_WORKSPACE
-
-          $repo = wsl.exe -d Ubuntu -- wslpath "$windowsRepo"
-
-          Write-Host "Repository: $repo"
-
           # Run Powershell_Script
             run : powershell.exe -file  E:\VSCode\ansible\Backup.ps1 -BackupType LOG
