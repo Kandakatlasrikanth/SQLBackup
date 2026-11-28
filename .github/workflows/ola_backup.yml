@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       BackupType:
-        description: 'Enter the backup type (FULL, DIFF, LOG)'
+        description: "Enter the backup type"
         required: true
         type: choice
         options:
@@ -13,70 +13,43 @@ on:
           - LOG
 
   schedule:
-    - cron: '30 20 * * 0'       # FULL
-    - cron: '30 02 * * 1-6'     # DIFF
-    - cron: '*/30 * * * *'        # LOG
+    - cron: "30 20 * * 0"       # FULL
+    - cron: "30 2 * * 1-6"      # DIFF
+    - cron: "*/30 * * * *"      # LOG
 
 jobs:
   ola-backup:
-
     runs-on: windows-latest
 
     steps:
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Run Ola Hallengren Backup
         shell: powershell
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_BACKUP_TYPE: ${{ github.event.inputs.BackupType }}
         run: |
-
-          # Determine Backup Type
-          if ("${{ github.event_name }}" -eq "schedule") {
-
-            switch ("${{ github.event.schedule }}") {
-
-              '30 20 * * 0' {
-                $BackupType = "FULL"
+          if ($env:EVENT_NAME -eq "schedule") {
+              switch ($env:SCHEDULE) {
+                  "30 20 * * 0"     { $BackupType = "FULL" }
+                  "30 2 * * 1-6"    { $BackupType = "DIFF" }
+                  "*/30 * * * *"    { $BackupType = "LOG" }
+                  default {
+                      throw "Unknown schedule: $env:SCHEDULE"
+                  }
               }
-
-              '30 02 * * 1-6' {
-                $BackupType = "DIFF"
-              }
-
-              '*/30 * * * *' {
-                $BackupType = "LOG"
-              }
-
-              default {
-                Write-Host "Unknown schedule: ${{ github.event.schedule }}"
-                exit 1
-              }
-            }
-
           }
-          elseif ("${{ github.event_name }}" -eq "workflow_dispatch") {
-
-            $BackupType = "${{ github.event.inputs.BackupType }}"
-
+          elseif ($env:EVENT_NAME -eq "workflow_dispatch") {
+              $BackupType = $env:INPUT_BACKUP_TYPE
           }
           else {
-
-            Write-Host "Unknown event: ${{ github.event_name }}"
-            exit 1
+              throw "Unknown event: $env:EVENT_NAME"
           }
 
-          Write-Host "===================================="
-          Write-Host "Event       : ${{ github.event_name }}"
+          Write-Host "Event       : $env:EVENT_NAME"
           Write-Host "Backup Type : $BackupType"
-          Write-Host "===================================="
 
-          # Convert Windows repository path to WSL path
-          $windowsRepo = $env:GITHUB_WORKSPACE
-
-          $repo = wsl.exe -d Ubuntu -- wslpath "$windowsRepo"
-
-          Write-Host "Repository: $repo"
-
-          # Run Powershell_Script
-            run : powershell.exe -file  E:\VSCode\ansible\Backup.ps1 -BackupType LOG
+          & .\Backup.ps1 -BackupType $BackupType
