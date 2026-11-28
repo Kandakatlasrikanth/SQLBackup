@@ -51,10 +51,4 @@ jobs:
 
           Write-Host "Event       : $env:EVENT_NAME"
           Write-Host "Backup Type : $BackupType"
-
-<<<<<<< HEAD
           & .\Backup.ps1 -BackupType $BackupType
-=======
-          # Run Powershell_Script
-            run : powershell.exe -file  E:\VSCode\ansible\Backup.ps1 -BackupType LOG
->>>>>>> 3d0d7cd1e1a9286a8480e3494aa5817ed0d6059b
